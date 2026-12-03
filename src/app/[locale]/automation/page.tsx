@@ -28,6 +28,8 @@ import {
   Webhook,
 } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 function StatusPill({ value }: { value: string }) {
   const tone =
     value.includes("FAILED") || value.includes("PAST_DUE")

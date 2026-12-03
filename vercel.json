@@ -1,0 +1,12 @@
+{
+  "build": {
+    "env": {
+      "DATABASE_URL": "file:./demo.db",
+      "DEMO_MODE": "true"
+    }
+  },
+  "env": {
+    "DATABASE_URL": "file:/tmp/michiedu-demo.db",
+    "DEMO_MODE": "true"
+  }
+}

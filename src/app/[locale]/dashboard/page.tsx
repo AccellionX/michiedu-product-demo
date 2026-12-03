@@ -10,6 +10,8 @@ import { formatJst } from "@/lib/time";
 import { formatJpy, parseJsonArray } from "@/lib/utils";
 import { Calendar, CreditCard, Users } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export default async function DashboardPage() {
   const t = await getTranslations("dashboard");
   const tl = await getTranslations("lessons");

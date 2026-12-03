@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { getTutorBySlugOrId } from "@/lib/tutors";
 import { Monitor, MapPin } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export default async function BookTypePage({
   params,
 }: {

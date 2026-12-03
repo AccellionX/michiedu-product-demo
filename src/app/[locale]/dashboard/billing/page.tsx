@@ -8,6 +8,8 @@ import { prisma } from "@/lib/db";
 import { formatJst } from "@/lib/time";
 import { formatJpy } from "@/lib/utils";
 
+export const dynamic = "force-dynamic";
+
 export default async function BillingPage({
   searchParams,
 }: {

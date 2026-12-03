@@ -12,18 +12,20 @@ import {
 import { TutorCard } from "@/components/tutors/tutor-card";
 import { toTutorCardData, tutorDisplayName } from "@/lib/tutors/card-data";
 import { prisma } from "@/lib/db";
+import { DEMO_TUTOR_SLUGS } from "@/lib/demo-slugs";
 import { formatJpy, parseJsonArray } from "@/lib/utils";
 import type { AppLocale } from "@/i18n/routing";
+
+export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
-export async function generateStaticParams() {
-  const tutors = await prisma.tutor.findMany({ select: { slug: true } });
+export function generateStaticParams() {
   const locales = ["en", "ja", "zh"] as const;
   return locales.flatMap((locale) =>
-    tutors.map((tutor) => ({ locale, slug: tutor.slug })),
+    DEMO_TUTOR_SLUGS.map((slug) => ({ locale, slug })),
   );
 }
 

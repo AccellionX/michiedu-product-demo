@@ -8,6 +8,8 @@ import { toTutorCardData } from "@/lib/tutors/card-data";
 import { prisma } from "@/lib/db";
 import type { AppLocale } from "@/i18n/routing";
 
+export const dynamic = "force-dynamic";
+
 type Props = {
   params: Promise<{ locale: string }>;
 };

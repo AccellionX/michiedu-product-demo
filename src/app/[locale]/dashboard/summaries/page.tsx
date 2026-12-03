@@ -6,6 +6,8 @@ import { DEMO_PARENT_ID } from "@/lib/demo";
 import { prisma } from "@/lib/db";
 import { formatJst } from "@/lib/time";
 
+export const dynamic = "force-dynamic";
+
 export default async function SummariesPage({
   params,
 }: {

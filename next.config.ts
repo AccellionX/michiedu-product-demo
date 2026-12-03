@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Include seeded SQLite so serverless functions can copy it into /tmp at runtime.
+  outputFileTracingIncludes: {
+    "/**": ["./prisma/demo.db", "./prisma/schema.prisma"],
+  },
 };
 
 export default withNextIntl(nextConfig);

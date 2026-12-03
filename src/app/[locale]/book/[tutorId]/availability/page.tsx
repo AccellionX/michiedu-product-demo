@@ -5,6 +5,8 @@ import { DEMO_PARENT_ID } from "@/lib/demo";
 import { prisma } from "@/lib/db";
 import { getTutorBySlugOrId } from "@/lib/tutors";
 
+export const dynamic = "force-dynamic";
+
 export default async function BookAvailabilityPage({
   params,
   searchParams,
