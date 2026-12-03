@@ -1,0 +1,332 @@
+// MichiEdu product demonstration — Prisma schema
+// Default: SQLite for zero-config local/demo. Switch provider to postgresql for Supabase.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum LessonMode {
+  ONLINE
+  IN_PERSON
+}
+
+enum LessonStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  RESCHEDULED
+}
+
+enum ReminderStatus {
+  PENDING
+  CLAIMED
+  SENT
+  FAILED
+  CANCELLED
+  SUPPRESSED
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+  AMBIGUOUS
+  SUPPRESSED
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  INCOMPLETE
+  TRIALING
+  SIMULATED
+}
+
+enum PaymentStatus {
+  SUCCEEDED
+  FAILED
+  PENDING
+  REFUNDED
+}
+
+enum WebhookProcessingStatus {
+  RECEIVED
+  PROCESSED
+  FAILED
+  DUPLICATE
+  IGNORED
+}
+
+enum AuditSeverity {
+  INFO
+  WARN
+  ERROR
+}
+
+model Parent {
+  id             String         @id @default(cuid())
+  email          String         @unique
+  name           String
+  phone          String?
+  preferredLang  String         @default("en")
+  lineUserId     String?
+  wechatOpenId   String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  students       Student[]
+  lessons        Lesson[]
+  subscriptions  Subscription[]
+  payments       Payment[]
+  auditLogs      AuditLog[]
+}
+
+model Student {
+  id          String   @id @default(cuid())
+  parentId    String
+  name        String
+  grade       String
+  school      String?
+  subjects    String // JSON array
+  goals       String?
+  timezone    String   @default("Asia/Tokyo")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  parent      Parent   @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  lessons     Lesson[]
+
+  @@index([parentId])
+}
+
+model Tutor {
+  id              String              @id @default(cuid())
+  slug            String              @unique
+  name            String
+  nameJa          String?
+  nameZh          String?
+  portraitUrl     String
+  university      String
+  degree          String?
+  ibScore         String?
+  satScore        String?
+  subjects        String // JSON array
+  languages       String // JSON array
+  bioEn           String
+  bioJa           String
+  bioZh           String
+  approachEn      String
+  approachJa      String
+  approachZh      String
+  hourlyRateJpy   Int
+  lessonDurations String              @default("[60,90]") // JSON minutes
+  onlineAvailable Boolean             @default(true)
+  inPersonAvailable Boolean           @default(true)
+  inPersonArea    String?
+  rating          Float               @default(4.9)
+  reviewCount     Int                 @default(0)
+  featured        Boolean             @default(false)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  availability    TutorAvailability[]
+  lessons         Lesson[]
+  testimonials    Testimonial[]
+}
+
+model TutorAvailability {
+  id        String     @id @default(cuid())
+  tutorId   String
+  dayOfWeek Int // 0=Sun … 6=Sat
+  startTime String // "HH:mm" in JST
+  endTime   String // "HH:mm" in JST
+  mode      LessonMode @default(ONLINE)
+  tutor     Tutor      @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+
+  @@index([tutorId, dayOfWeek])
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  tutorId   String
+  parentName String
+  contentEn String
+  contentJa String
+  contentZh String
+  rating    Int      @default(5)
+  isSample  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  tutor     Tutor    @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+
+  @@index([tutorId])
+}
+
+model Lesson {
+  id              String       @id @default(cuid())
+  tutorId         String
+  parentId        String
+  studentId       String
+  mode            LessonMode
+  status          LessonStatus @default(PENDING)
+  startsAt        DateTime // UTC
+  endsAt          DateTime // UTC
+  durationMinutes Int
+  priceJpy        Int
+  timezone        String       @default("Asia/Tokyo")
+  locationNote    String?
+  summaryEn       String?
+  summaryJa       String?
+  summaryZh       String?
+  homeworkEn      String?
+  nextStepEn      String?
+  cancelledAt     DateTime?
+  rescheduledFrom String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  tutor           Tutor        @relation(fields: [tutorId], references: [id])
+  parent          Parent       @relation(fields: [parentId], references: [id])
+  student         Student      @relation(fields: [studentId], references: [id])
+  reminderJobs    ReminderJob[]
+
+  // Prevent double-booking the same tutor slot (active lessons only enforced in app + partial unique via status filter in service)
+  @@index([tutorId, startsAt, endsAt])
+  @@index([parentId, startsAt])
+  @@index([status])
+  @@index([startsAt])
+}
+
+model ReminderJob {
+  id              String         @id @default(cuid())
+  lessonId        String
+  idempotencyKey  String         @unique
+  channel         String         @default("line") // line | wechat
+  scheduledFor    DateTime
+  status          ReminderStatus @default(PENDING)
+  attemptCount    Int            @default(0)
+  maxAttempts     Int            @default(5)
+  nextAttemptAt   DateTime?
+  claimedAt       DateTime?
+  claimedBy       String?
+  lastError       String?
+  cancelledReason String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  lesson          Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  deliveries      NotificationDelivery[]
+
+  @@index([status, scheduledFor])
+  @@index([status, nextAttemptAt])
+  @@index([lessonId])
+}
+
+model NotificationDelivery {
+  id              String         @id @default(cuid())
+  reminderJobId   String
+  channel         String
+  status          DeliveryStatus @default(PENDING)
+  providerMessageId String?
+  providerRetryKey String?
+  previewEn       String?
+  previewJa       String?
+  previewZh       String?
+  failureReason   String?
+  ambiguous       Boolean        @default(false)
+  attemptedAt     DateTime       @default(now())
+  createdAt       DateTime       @default(now())
+  reminderJob     ReminderJob    @relation(fields: [reminderJobId], references: [id], onDelete: Cascade)
+
+  @@index([reminderJobId])
+  @@index([status])
+}
+
+model Subscription {
+  id                   String             @id @default(cuid())
+  parentId             String
+  stripeCustomerId     String?
+  stripeSubscriptionId String?            @unique
+  status               SubscriptionStatus @default(SIMULATED)
+  planName             String             @default("Monthly Lessons")
+  amountJpy            Int                @default(0)
+  currency             String             @default("jpy")
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean            @default(false)
+  simulated            Boolean            @default(true)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  parent               Parent             @relation(fields: [parentId], references: [id])
+  payments             Payment[]
+
+  @@index([parentId])
+  @@index([status])
+}
+
+model Payment {
+  id                    String        @id @default(cuid())
+  parentId              String
+  subscriptionId        String?
+  stripePaymentIntentId String?       @unique
+  stripeInvoiceId       String?
+  amountJpy             Int
+  currency              String        @default("jpy")
+  status                PaymentStatus @default(PENDING)
+  failureReason         String?
+  simulated             Boolean       @default(true)
+  paidAt                DateTime?
+  createdAt             DateTime      @default(now())
+  parent                Parent        @relation(fields: [parentId], references: [id])
+  subscription          Subscription? @relation(fields: [subscriptionId], references: [id])
+
+  @@index([parentId])
+  @@index([status])
+}
+
+model WebhookEvent {
+  id               String                  @id @default(cuid())
+  stripeEventId    String                  @unique
+  type             String
+  status           WebhookProcessingStatus @default(RECEIVED)
+  payload          String // JSON
+  processingError  String?
+  attemptCount     Int                     @default(0)
+  processedAt      DateTime?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  @@index([type])
+  @@index([status])
+}
+
+model AuditLog {
+  id         String        @id @default(cuid())
+  parentId   String?
+  action     String
+  entityType String
+  entityId   String?
+  severity   AuditSeverity @default(INFO)
+  detail     String // JSON
+  createdAt  DateTime      @default(now())
+  parent     Parent?       @relation(fields: [parentId], references: [id])
+
+  @@index([createdAt])
+  @@index([action])
+  @@index([entityType, entityId])
+}
+
+/// Partial uniqueness for active tutor bookings is enforced in booking service transactions.
+/// SQLite cannot express exclusion constraints; uniqueness of ReminderJob.idempotencyKey and WebhookEvent.stripeEventId provide idempotency.
+model BookingLock {
+  id        String   @id @default(cuid())
+  tutorId   String
+  startsAt  DateTime
+  endsAt    DateTime
+  lessonId  String   @unique
+  createdAt DateTime @default(now())
+
+  @@unique([tutorId, startsAt])
+  @@index([tutorId, startsAt, endsAt])
+}

@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+:root {
+  --michi-brand-blue: #003a6d;
+  --michi-navy: #14294b;
+  --michi-accent: #2f6fbf;
+  --michi-accent-strong: #204e88;
+  --michi-accent-muted: #cfe0f2;
+  --michi-accent-soft: #e6eff9;
+  --michi-accent-wash: #f3f7fb;
+  --michi-text: #16233b;
+  --michi-text-muted: #4c5872;
+  --michi-text-subtle: #818ba0;
+  --michi-inverse: #ffffff;
+  --michi-border: #dbe3ed;
+  --michi-border-strong: #c7d3e2;
+  --michi-surface: #ffffff;
+  --michi-surface-muted: #f3f7fb;
+  --michi-surface-subtle: #eaf0f6;
+  --michi-app-bg: #e7edf4;
+  --michi-gold: #e8a33d;
+  --michi-gold-bright: #f6c343;
+  --michi-warm: #faf5ea;
+  --michi-warm-deep: #fbf0dc;
+  --michi-amber-bg: #f5e9d2;
+  --michi-amber-ink: #8f6410;
+  --michi-mint-bg: #dcefe5;
+  --michi-mint-ink: #1b7a50;
+  --michi-danger: #b42318;
+  --michi-danger-soft: #fff4ed;
+  --michi-shadow-soft: 0 16px 40px #0f172a14;
+  --michi-shadow-cta: 0 14px 28px -14px #3e77cccc;
+  --background: var(--michi-surface);
+  --foreground: var(--michi-text);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-michi-navy: var(--michi-navy);
+  --color-michi-brand: var(--michi-brand-blue);
+  --color-michi-accent: var(--michi-accent);
+  --color-michi-accent-strong: var(--michi-accent-strong);
+  --color-michi-soft: var(--michi-accent-soft);
+  --color-michi-wash: var(--michi-accent-wash);
+  --color-michi-muted: var(--michi-text-muted);
+  --color-michi-subtle: var(--michi-text-subtle);
+  --color-michi-border: var(--michi-border);
+  --color-michi-border-strong: var(--michi-border-strong);
+  --color-michi-surface: var(--michi-surface);
+  --color-michi-surface-muted: var(--michi-surface-muted);
+  --color-michi-surface-subtle: var(--michi-surface-subtle);
+  --color-michi-app: var(--michi-app-bg);
+  --color-michi-gold: var(--michi-gold);
+  --color-michi-warm: var(--michi-warm);
+  --color-michi-mint: var(--michi-mint-bg);
+  --color-michi-amber-bg: var(--michi-amber-bg);
+  --color-michi-danger: var(--michi-danger);
+  --font-display: var(--font-league-spartan), "Noto Sans JP", "Noto Sans SC",
+    sans-serif;
+  --font-sans: var(--font-nunito), "Noto Sans JP", "Noto Sans SC", system-ui,
+    sans-serif;
+  --shadow-michi: var(--michi-shadow-soft);
+  --shadow-cta: var(--michi-shadow-cta);
+}
+
+@layer base {
+  * {
+    border-color: var(--michi-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--michi-surface);
+    color: var(--michi-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :lang(ja) body,
+  :lang(zh) body {
+    line-height: 1.75;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer utilities {
+  .michi-container {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .michi-container {
+      padding-inline: 2rem;
+    }
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .hero-underline {
+    position: relative;
+    display: inline-block;
+  }
+
+  .hero-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.08em;
+    height: 0.22em;
+    background: var(--michi-gold);
+    border-radius: 999px;
+    z-index: -1;
+    opacity: 0.9;
+  }
+
+  .starfield {
+    background-color: #f7fafc;
+    background-image: radial-gradient(
+        circle at 20% 20%,
+        rgba(47, 111, 191, 0.06),
+        transparent 40%
+      ),
+      radial-gradient(
+        circle at 80% 10%,
+        rgba(232, 163, 61, 0.08),
+        transparent 35%
+      ),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c7d3e2' fill-opacity='0.35'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .animate-fade-up {
+    animation: fade-up 0.7s ease-out both;
+  }
+
+  .animate-fade-up-delay {
+    animation: fade-up 0.7s ease-out 0.15s both;
+  }
+
+  .animate-fade-up-delay-2 {
+    animation: fade-up 0.7s ease-out 0.3s both;
+  }
+
+  .animate-soft-pulse {
+    animation: soft-pulse 3s ease-in-out infinite;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-up-delay,
+  .animate-fade-up-delay-2,
+  .animate-soft-pulse {
+    animation: none;
+  }
+}
